@@ -7,6 +7,33 @@ const path = require('path');
 const app = express();
 const PORT = 3000;
 
+// Create table if it doesn't exist
+async function initializeDatabase() {
+    const createTableQuery = `
+        CREATE TABLE IF NOT EXISTS todos (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            task VARCHAR(255) NOT NULL,
+            completed BOOLEAN DEFAULT FALSE
+        );
+    `;
+    try {
+        await db.query(createTableQuery);
+        console.log('✅ Table "todos" is ready.');
+    } catch (err) {
+        console.error('Error creating table:', err.message);
+        process.exit(1); // Stop app if DB setup fails
+    }
+}
+
+//  Start server only after DB is initialized
+(async () => {
+    await initializeDatabase();
+
+    app.listen(PORT, () => {
+        console.log(`🚀 Server running at http://localhost:${PORT}`);
+    });
+})();
+
 // Middleware
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
